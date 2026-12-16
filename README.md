@@ -1,384 +1,400 @@
-# 🚨 Disaster Response Coordination Hub (DRCH)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="frontend/public/logo-dark.svg">
+    <img src="frontend/public/logo.svg" alt="ResQ" width="300">
+  </picture>
+</p>
 
-> **An AI-Powered, Multi-Modal Emergency Incident Triage, Clustering, and Dispatch Platform for the Indian Disaster Management Ecosystem (NDMA / IRS / ERSS 112).**
+<h3 align="center">Report it. Verify it. Dispatch help. Track it to the end.</h3>
 
----
+<p align="center">Disaster Response Coordination Hub for Gujarat</p>
 
-## 📌 Project Overview
-
-The **Disaster Response Coordination Hub (DRCH)** is a unified mission-critical emergency coordination system designed to solve high-stress triage bottlenecks during localized and large-scale catastrophes. 
-
-By ingesting real-time signals across **Social Media (in 22 scheduled Indian languages & Hinglish)**, **ERSS 112 Emergency Call Volume Spikes**, **Drone/UAV Aerial Reconnaissance**, and **NDMA SACHET XML CAP Early Warnings**, DRCH uses GenAI and spatiotemporal algorithms to:
-1. **Filter noise & false alarms** from harsh weather sensor degradation or spam within 10 seconds.
-2. **Deduplicate and cluster** multi-source reports into unified incidents (eliminating duplicate alerts for first responders).
-3. **Assign dynamic priority scores** mapped directly to the **NDMA Incident Response System (IRS)** guidelines.
-4. **Dispatch resources** via specialized role-based views (Field Medics, Firefighters, Logisticians) with interactive live GIS mapping, real-time tactical chat, and offline-first capabilities.
-
----
-
-## 🏛️ System Architecture
-
-```
-                                  [ RAW DATA INGESTION FEEDS ]
-      +-----------------------------------------+-----------------------------------------+
-      |                                         |                                         |
-[Social Media Feeds]                  [ERSS 112 Telecom/VPN]                     [Drone / SACHET]
- (22 Indic Langs + Hinglish)            (Call Spikes & Geo-Zones)             (Aerial Hazard / XML CAP)
-      |                                         |                                         |
-      v                                         v                                         v
- [Indic NLP & Text Extraction]       [ERSS Protocol & Rate Monitor]         [Sensor Weather Filter & CV]
-      +-----------------------------------------+-----------------------------------------+
-                                                |
-                                                v
-                              +-----------------------------------+
-                              |   GenAI Fast Triage Engine (<10s) |
-                              |   (Distress vs False Alarm Class) |
-                              +-----------------------------------+
-                                                |
-                                     [If Distress Confirmed]
-                                                v
-                              +-----------------------------------+
-                              | Spatiotemporal & Semantic Cluster |
-                              | (DBSCAN / H3 Spatial Indexing)    |
-                              +-----------------------------------+
-                                                |
-                                                v
-                              +-----------------------------------+
-                              |   IRS Dynamic Priority Engine     |
-                              |   (NDMA Severity & Resource Matrix)|
-                              +-----------------------------------+
-                                                |
-                                                v
-                              +-----------------------------------+
-                              | WebSocket / Real-time Event Hub   |
-                              +-----------------------------------+
-                                                |
-            +-----------------------------------+-----------------------------------+
-            |                                   |                                   |
-            v                                   v                                   v
-[Logistician / Dispatcher Map]         [Field Medic Portal]              [Firefighter Hazard Portal]
-- Shared Live Map (Pins/Layers)        - Triage Vitals / Casualties      - Aerial Hazard & Wind Vectors
-- Resource Queue & Assignment          - Route Navigation Alerts         - Environmental Hazard Data
-- NDMA Escalation Controls             - Incident Chat                   - Incident Chat
-            +-----------------------------------+-----------------------------------+
-                                                |
-                                                v
-                              +-----------------------------------+
-                              | Offline Mesh / IndexedDB Sync     |
-                              | GenAI Incident Summary & Audit    |
-                              +-----------------------------------+
-```
+<p align="center">
+  <a href="https://github.com/Siddhcreator-1706/IT314_Software_Project/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Siddhcreator-1706/IT314_Software_Project/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/Siddhcreator-1706/IT314_Software_Project/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://github.com/Siddhcreator-1706/IT314_Software_Project/actions/workflows/codeql.yml/badge.svg?branch=main"></a>
+  <a href="#versions-and-releases"><img alt="Versioning: automatic from pull request titles" src="https://img.shields.io/badge/versioning-automatic-0C4A75"></a>
+  <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue"></a>
+  <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white">
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
+  <img alt="PostgreSQL 16 with PostGIS" src="https://img.shields.io/badge/PostgreSQL-16%20%2B%20PostGIS-4169E1?logo=postgresql&logoColor=white">
+</p>
 
 ---
 
-## 👥 10-Member Team Roster & Ownership Matrix
+ResQ coordinates disaster response across Gujarat. Citizens report emergencies from a phone or browser. Disaster Management staff verify the reports, decide priority and dispatch agencies and field teams. Field teams receive their orders and report progress until the job is done. The public sees a live map of verified incidents, official early warnings, shelters and safety guidance.
 
-| Member | Designated Role | Primary Modules & Responsibilities | Key FR / NFR Mapping |
-| :--- | :--- | :--- | :--- |
-| **Member 1** | **Team Lead & System Architect** | System architecture, API Gateway, core orchestrator, DB schemas, inter-service contracts. | Core Engine, DR4 |
-| **Member 2** | **Gov & Telecom Ingestion Engineer** | C-DAC ERSS 112 VPN connector, SACHET XML CAP alerts ingestion, export engine. | FR2, FR10, FR11, DR2 |
-| **Member 3** | **NLP & Indic GenAI Engineer** | Social media ingestion, 22 Indic languages + Hinglish parsing, 10s LLM triage prompt pipeline. | FR1, NFR1, DR3 |
-| **Member 4** | **Computer Vision & Drone Engineer** | Drone stream ingestion, aerial hazard detection (fire/flood/debris), weather sensor noise filter. | FR3 |
-| **Member 5** | **Geospatial & Clustering Engineer** | Geo-resolution, spatiotemporal clustering (DBSCAN/H3), NDMA/IRS dynamic priority scoring. | FR4, FR5, DR1 |
-| **Member 6** | **Frontend Lead & GIS Map Engineer** | Interactive live map UI (Leaflet/Mapbox), incident pins, clustering visuals, offline tile cache. | FR6, NFR5 |
-| **Member 7** | **Frontend Engineer (Role Portals)** | Role-based dashboards (Medic, Firefighter, Logistician), RBAC guards, responsive tactical UI. | FR7, NFR4 |
-| **Member 8** | **Real-Time & Mesh Sync Engineer** | WebSockets/Socket.io event bus, incident chat, offline local storage & P2P/mesh sync fallback. | FR8, NFR5 |
-| **Member 9** | **GenAI Summarizer & Compliance Officer** | GenAI incident debrief generation, DPDP Act 2023 PII redaction/anonymization, DDMA audit logs. | FR9, FR11, DR3 |
-| **Member 10** | **DevOps, SRE & QA Lead** | MeitY cloud setup, Docker/K8s, Redis/Kafka broker, 10x spike load testing, 99.9% HA monitoring. | NFR2, NFR3, DR4 |
+The platform supports three disaster scenarios: **cyclone**, **industrial fire** and **urban flooding**.
+
+**Live:** https://it-314-software-project.vercel.app/ · Built by Group 30 for IT314 Software Engineering (Autumn 2026-27). The course submission documents are in [docs/submission/](docs/submission/README.md).
 
 ---
 
-## 📅 Phase-Wise Implementation Roadmap (5 Phases / 10 Weeks)
+## Contents
+
+- [Who uses it](#who-uses-it)
+- [Core principles](#core-principles)
+- [Architecture](#architecture)
+- [Technology](#technology)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
+- [What is real and what is simulated](#what-is-real-and-what-is-simulated)
+- [Testing and CI/CD](#testing-and-cicd)
+- [Deployment](#deployment)
+- [Versions and releases](#versions-and-releases)
+- [Documentation](#documentation)
+- [Contributing, conduct and security](#contributing-conduct-and-security)
+- [License](#license)
+
+---
+
+## Who uses it
+
+| Role | Where | What they do |
+|---|---|---|
+| **Public** (no sign-in) | `/` live map, `/safety`, `/how-to`, `/donate` | See verified incidents and official alerts on a map of Gujarat, read safety guidance, find shelters, donate to relief campaigns (sandbox). |
+| **Citizen** (`NORMAL_USER`) | `/citizen/dashboard`, `/report`, `/my-reports` | Report an incident with location and photos, track it from submission to closure, answer requests for more information, send a one-tap SOS. Sign-in with email and password or Google. |
+| **Disaster Management staff** (`DISASTER_MGMT`) | `/dm` | Triage and verify reports, set priority, review advisory AI suggestions, the report classification and duplicates, dispatch agencies and teams, decide backup requests, record agency responses, review ingested alerts and signals, publish public updates, manage shelters, resources, agencies and staff. What each person may do is set by permissions: Supervisor, Dispatch, Closure, Moderator and Publisher. |
+| **Field team responders** (`FIELD_TEAM`) | `/field` | Acknowledge or reject orders, report en route, on scene and delays, request backup and see the dispatcher's decision, share the team's position on the live map (opt-in, during an active order) and complete the mission. |
+| **Administrators** (`APP_MGMT`) | `/admin` | Invite and manage platform accounts, review the audit log and system status. Administrators have no operational access. |
+
+Staff, field and administrator accounts always sign in with a password **and** an authenticator (TOTP) code.
+
+---
+
+## Core principles
+
+These rules are enforced in code and covered by tests in `backend/tests/`.
+
+- **People decide; AI advises.** Verification, dispatch, escalation and closure always need a human. AI triage results (`ai_recommendations`) and the multi-modal report classification (`incident_classifications`) are stored apart from the incident and never change it; help-need tags on signals, duplicate candidates and team recommendations are only shown as suggestions. A suggestion changes an incident only when a dispatcher applies it, and that decision is audited. (`backend/app/services/ai_provider.py`, `backend/app/services/classification/`, `backend/app/routers/dm/ai.py`)
+- **Every state change is audited.** Incident and dispatch transitions, sign-ins, access denials and administrative actions write to `audit_logs`. A PostgreSQL trigger chains each row to the previous one with SHA-256, and triggers block `UPDATE` and `DELETE` on the table. CI checks the hash trigger on every pull request, and `python -m app.cli verify-audit` re-computes the whole chain.
+- **Strict incident lifecycle.** `SUBMITTED → NEEDS_INFORMATION → VERIFIED → DISPATCHED → RESOLVED → CLOSED` (or `REJECTED`). Each transition is checked by a state machine and recorded in `incident_status_history`, and the reporting citizen is notified. Verifying needs a priority and a rationale. (`backend/app/routers/dm/incidents.py`)
+- **No over-allocation.** Resource rows are locked with `SELECT ... FOR UPDATE` before quantities change. A request that would over-allocate gets `409 RESOURCE_CONFLICT`, and nothing is written. Resources are released when an order is rejected or completed. (`backend/app/services/resources.py`, `backend/app/services/dispatch.py`)
+- **Secure authentication.** Argon2id password hashing, TOTP multi-factor sign-in for staff, short-lived MFA challenges, account lockout after repeated failures, and session and token revocation. (`backend/app/routers/auth.py`, `backend/app/security.py`)
+- **Gujarat only, privacy first.** Reports must fall inside Gujarat (PostGIS boundary check, with Google or OpenStreetMap geocoding as fallback). Public incident coordinates are rounded to 4 decimal places, reporter details never reach public endpoints, and text is scrubbed of personal data before it is sent to AI services. (`backend/app/geo.py`)
+- **Simulation is always labelled.** Sample alerts, simulated signals, demo incidents and the sandbox payment gateway are marked as such in the data and in the UI.
+
+---
+
+## Architecture
 
 ```mermaid
-gantt
-    title Disaster Response Coordination Hub - 10-Week Timeline
-    dateFormat  YYYY-MM-DD
-    section Phase 1: Inception & Core Setup
-    Architecture & Schemas (M1)            :p1_m1, 2026-10-01, 14d
-    ERSS & SACHET Ingestion Specs (M2)    :p1_m2, 2026-10-01, 14d
-    Social Scraper & Indic NLP PoC (M3)    :p1_m3, 2026-10-01, 14d
-    Drone CV & Sensor Noise Models (M4)    :p1_m4, 2026-10-01, 14d
-    Spatial Schemas & Mock Data (M5)       :p1_m5, 2026-10-01, 14d
-    Map UI Boilerplate & Design System (M6):p1_m6, 2026-10-01, 14d
-    Auth, RBAC & Dashboard Shells (M7)     :p1_m7, 2026-10-01, 14d
-    WebSocket Architecture & Protocol (M8) :p1_m8, 2026-10-01, 14d
-    DPDP Compliance Guidelines & Schemas (M9):p1_m9, 2026-10-01, 14d
-    CI/CD Pipeline & Docker Baseline (M10) :p1_m10, 2026-10-01, 14d
+flowchart LR
+    subgraph People["👥 People"]
+        CIT["🧑 Citizens and public"]
+        DM["🧭 Disaster Management staff"]
+        FT["🚒 Field teams"]
+        ADM["🛡️ Administrators"]
+    end
 
-    section Phase 2: Core Processing & GenAI
-    Pipeline Orchestrator & Services (M1) :p2_m1, after p1_m1, 14d
-    112 Ingestion & SACHET Parsers (M2)    :p2_m2, after p1_m2, 14d
-    10s GenAI Triage Pipeline (M3)         :p2_m3, after p1_m3, 14d
-    Aerial Hazard CV Detector (M4)         :p2_m4, after p1_m4, 14d
-    DBSCAN/H3 Clustering & IRS Matrix (M5) :p2_m5, after p1_m5, 14d
-    Live Geospatial Layer Integration (M6) :p2_m6, after p1_m6, 14d
-    Medic & Firefighter UI Views (M7)      :p2_m7, after p1_m7, 14d
-    Real-Time Event Stream Broker (M8)     :p2_m8, after p1_m8, 14d
-    Automated PII Scrubbing Service (M9)   :p2_m9, after p1_m9, 14d
-    Redis/Kafka Queue Setup & Tests (M10)  :p2_m10, after p1_m10, 14d
+    subgraph Web["🌐 Frontend · Next.js on Vercel"]
+        UI["Pages<br/>public map · citizen · /dm · /field · /admin"]
+        PX["API proxy routes<br/>httpOnly session cookies"]
+    end
 
-    section Phase 3: Real-Time Hub & Tactical Dashboards
-    API Aggregator & Event Routers (M1)    :p3_m1, after p2_m1, 14d
-    Spatial Correlation with 112 Calls (M2):p3_m2, after p2_m2, 14d
-    Confidence Scoring & Indic Dialects(M3):p3_m3, after p2_m3, 14d
-    Drone Stream Overlay & Alerts (M4)     :p3_m4, after p2_m4, 14d
-    Dynamic Priority Adjustment (M5)       :p3_m5, after p2_m5, 14d
-    Dispatcher Interactive Console (M6)    :p3_m6, after p2_m6, 14d
-    Tactical Action & Dispatch UI (M7)     :p3_m7, after p2_m7, 14d
-    Incident Chat Engine (FR8) (M8)        :p3_m8, after p2_m8, 14d
-    GenAI Incident Brief Summarizer (M9)   :p3_m9, after p2_m9, 14d
-    Staging Environment Deploy (M10)       :p3_m10, after p2_m10, 14d
+    subgraph Core["⚙️ Backend · FastAPI on Render"]
+        API["REST API /api/v1<br/>auth · RBAC · audit log"]
+        ING["Ingestion poller"]
+        CLS["Report classification<br/>fusion-v2 job queue"]
+    end
 
-    section Phase 4: Offline Resiliency & Audit
-    System Fault-Tolerance & Gateways (M1) :p4_m1, after p3_m1, 14d
-    NDMA/DDMA Report Exporter (M2)         :p4_m2, after p3_m2, 14d
-    Triage Pipeline Latency Tuning (M3)    :p4_m3, after p3_m3, 14d
-    Degradation Edge Case Handling (M4)    :p4_m4, after p3_m4, 14d
-    Spatial Performance Optimizations (M5) :p4_m5, after p3_m5, 14d
-    Offline Vector/Tile Caching (M6)       :p4_m6, after p3_m6, 14d
-    Offline Form Sync & Field Polish (M7)  :p4_m7, after p3_m7, 14d
-    P2P / Mesh Local Sync Failover (M8)    :p4_m8, after p3_m8, 14d
-    Audit Trail Ledger & Export (M9)       :p4_m9, after p3_m9, 14d
-    Load Testing (10x Spike Simulation) (M10):p4_m10, after p3_m10, 14d
+    CRON["⏱️ GitHub Actions<br/>ingest · classification sweep"]
 
-    section Phase 5: Final Hardening & Field Pilot
-    Full System End-to-End Drills (All)   :p5_all, after p4_m1, 14d
+    DB[("🗄️ PostgreSQL 16 + PostGIS<br/>Neon")]
+
+    subgraph AI["🤖 Advisory AI · optional"]
+        AIW["Triage service<br/>ai-workers"]
+        TXT["Text classifier<br/>IndicBERT ONNX"]
+        IMG["Image classifier<br/>PyTorch"]
+    end
+
+    subgraph Ext["📡 External services"]
+        FEEDS["SACHET CAP alerts<br/>news · social"]
+        GEO["Geocoding<br/>Google / Nominatim"]
+        MAIL["Email (SMTP)"]
+    end
+
+    CIT & DM & FT & ADM --> UI --> PX --> API
+    API <--> DB
+    ING --> DB
+    API -. advisory .-> AIW
+    API -. photos .-> IMG
+    ING -. signals .-> TXT
+    ING -. help needs .-> AIW
+    API --> CLS
+    CLS -. text .-> TXT
+    CLS -. photos .-> IMG
+    CLS --> DB
+    CRON --> ING
+    CRON --> CLS
+    ING --> FEEDS
+    API --> GEO
+    API --> MAIL
+
+    classDef people fill:#E0F2FE,stroke:#0C4A75,color:#0C4A75
+    classDef web fill:#0C4A75,stroke:#0C4A75,color:#FFFFFF
+    classDef core fill:#38BDF8,stroke:#0C4A75,color:#0F172A
+    classDef data fill:#FEF3C7,stroke:#B45309,color:#78350F
+    classDef ai fill:#EDE9FE,stroke:#6D28D9,color:#4C1D95
+    classDef ext fill:#F1F5F9,stroke:#64748B,color:#334155
+    class CIT,DM,FT,ADM people
+    class UI,PX web
+    class API,ING,CLS core
+    class DB data
+    class AIW,TXT,IMG ai
+    class FEEDS,GEO,MAIL,CRON ext
+    style People fill:#F8FAFC,stroke:#CBD5E1,color:#0F172A
+    style Web fill:#EFF6FF,stroke:#0C4A75,color:#0C4A75
+    style Core fill:#F0F9FF,stroke:#38BDF8,color:#0C4A75
+    style AI fill:#F5F3FF,stroke:#A78BFA,color:#4C1D95
+    style Ext fill:#F8FAFC,stroke:#CBD5E1,color:#334155
+```
+
+### How an incident moves through ResQ
+
+```mermaid
+flowchart LR
+    R["🧑 Citizen reports<br/>location · photos"] --> V{"🧭 Dispatcher<br/>reviews"}
+    V -- needs detail --> NI["❓ Needs information"] --> V
+    V -- not genuine --> RJ["❌ Rejected"]
+    V -- verified + priority --> D["🚒 Dispatched<br/>agencies and teams"]
+    D --> F["📍 Field team<br/>en route · on scene"]
+    F --> RS["✅ Resolved"] --> C["🔒 Closed"]
+    AI["🤖 AI triage and report classification<br/>advisory only"] -. suggests .-> V
+
+    classDef step fill:#E0F2FE,stroke:#0C4A75,color:#0C4A75
+    classDef human fill:#0C4A75,stroke:#0C4A75,color:#FFFFFF
+    classDef done fill:#D1FAE5,stroke:#047857,color:#064E3B
+    classDef stop fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D
+    classDef ai fill:#EDE9FE,stroke:#6D28D9,color:#4C1D95
+    class R,NI,D,F step
+    class V human
+    class RS,C done
+    class RJ stop
+    class AI ai
+```
+
+Every arrow above is a human decision or a field report, and each one is written to the audit log.
+
+- The browser never calls the backend directly. Next.js route handlers under `frontend/src/app/api/` forward requests and keep the session in httpOnly cookies.
+- The backend applies database migrations on startup and refuses to start in staging or production when a required secret is missing.
+- AI services are optional. Without them the platform keeps working, and staff triage manually.
+
+Read [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) for the full design and [docs/architecture/api_contracts.md](docs/architecture/api_contracts.md) for the REST contracts.
+
+---
+
+## Technology
+
+| Layer | Stack |
+|---|---|
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Leaflet with OpenStreetMap tiles, Playwright for end-to-end tests |
+| Backend | Python 3.12, FastAPI, psycopg 3 with a connection pool, Argon2id, PyOTP, Gunicorn and Uvicorn workers |
+| Database | PostgreSQL 16 with PostGIS 3.4 (Neon in the cloud, `postgis/postgis` locally); SQL migrations in `backend/db/migrations/` |
+| AI | Rules-based triage service with an optional trained scenario model (`ai-workers/`); an IndicBERT ONNX multilingual text classifier and a PyTorch image classifier (`models/`), each deployed as its own service |
+| Delivery | Docker, GitHub Actions (CI and CD), GitHub Container Registry, Render (API and AI services), Vercel (frontend) |
+
+---
+
+## Project structure
+
+```text
+IT314_Software_Project/
+├── frontend/                 Next.js web client
+│   ├── src/app/              routes: public map, /report, /citizen, /dm, /field, /admin, API proxy (api/)
+│   ├── src/components/       shared UI, header and branding, map, staff and DM components
+│   ├── src/lib/, services/   API client, formatting, geo helpers, typed API calls
+│   ├── public/               logos and icons
+│   └── e2e/                  Playwright end-to-end tests
+├── backend/                  FastAPI API
+│   ├── main.py               app entry point (migrations run on startup)
+│   ├── app/                  routers/, services/, schemas/, ingest adapters, cli.py, migrate.py
+│   ├── db/                   migrations/ (ordered SQL), seeds/reference/, seeds/demo/
+│   └── tests/                pytest suite (unit and PostGIS-backed)
+├── ai-workers/               advisory AI triage service (rules + optional scenario model) and tests
+├── models/                   text and image classifiers: train/, testing/, deployment/
+├── scripts/                  smoke, scenario, k6 load tests (load/), query plans, backup, seed reset, docs checks
+├── docs/                     architecture/, ai/, guides/, operations/, quality/, project/, submission/
+├── .github/                  CI, CD, release, CodeQL, ingestion and classification-sweep workflows; issue forms, PR template, CODEOWNERS
+├── docker-compose.yml        local stack: PostGIS, backend, frontend, AI triage
+├── docker-compose.prod.yml   self-hosted production stack from published images
+├── render.yaml               Render service definitions
+└── Makefile                  test, migrate, seed-reset, smoke, sync-geo
 ```
 
 ---
 
-## 📋 Granular Phase-Wise Work Allocation for All 10 Members
+## Getting started
 
-### Phase 1: Foundation, Schemas, Prototypes & Environment Setup (Weeks 1 - 2)
-*Goal: Establish system contracts, development environments, baseline microservices, and ingestion schemas.*
+The quickest way to run everything locally is Docker Compose. You need Docker and a `.env` file with a `JWT_SECRET`.
 
-- **Member 1 (Architect)**: 
-  - Design system architecture, service dependency graph, and OpenAPI/REST specification.
-  - Setup core repository, database migration templates (PostgreSQL/PostGIS), and shared data models (`Incident`, `Alert`, `TriageResult`, `UserRole`).
-- **Member 2 (Gov/Telecom)**:
-  - Document C-DAC ERSS 112 API/VPN simulation specifications and mock data generator.
-  - Implement parser prototype for NDMA SACHET XML Common Alerting Protocol (CAP) schema.
-- **Member 3 (Indic NLP & GenAI)**:
-  - Setup social media ingestion connectors (Twitter/X API v2 mock, Telegram distress bot, WhatsApp Business webhook sandbox).
-  - Benchmark Indic-BERT / multilingual LLM models on Hindi, Marathi, Bengali, Tamil, Telugu, and Hinglish sample posts.
-- **Member 4 (Drone CV)**:
-  - Collect and curate drone footage dataset with simulated weather degradation (fog, downpour, heavy smoke).
-  - Research sensor degradation profiles (MPU6050 IMU drift and VL53L5CX ToF sensor noise filters under water droplets).
-- **Member 5 (Geospatial)**:
-  - Define PostGIS geospatial indexes, H3 hexagonal hierarchical spatial indexes (resolutions 7-9).
-  - Formulate NDMA Incident Response System (IRS) severity matrix rules (Scale 1–5 based on life risk, critical infrastructure impact, and environmental hazard).
-- **Member 6 (GIS Map UI)**:
-  - Initialize React / Next.js GIS frontend application with TailwindCSS/Vanilla CSS design system.
-  - Integrate Leaflet/Mapbox GL JS with custom dark tactical base maps and mock incident markers.
-- **Member 7 (Role Dashboards)**:
-  - Build role-based routing architecture (JWT authentication, role guards: `MEDIC`, `FIREFIGHTER`, `LOGISTICIAN`, `ADMIN`).
-  - Create wireframes and component scaffolding for Medic (casualties focus) and Firefighter (hazards focus) dashboards.
-- **Member 8 (Real-Time & Sync)**:
-  - Setup WebSocket server infrastructure using Socket.io / Stomp with Redis Pub/Sub adapter.
-  - Create message envelope schema (`INCIDENT_NEW`, `STATUS_UPDATE`, `CHAT_MESSAGE`, `GEO_LOCATION_PING`).
-- **Member 9 (Compliance & Summarizer)**:
-  - Create DPDP Act 2023 compliance matrix for PII scrubbing (phone numbers, Aadhaar, names, personal photos).
-  - Draft few-shot prompt templates for automated multi-source incident aggregation summaries.
-- **Member 10 (DevOps & QA)**:
-  - Configure Docker Compose for local development (Backend, Postgres/PostGIS, Redis, Kafka/RabbitMQ).
-  - Set up GitHub Actions CI for linting, unit test validation, and build verification.
-
----
-
-### Phase 2: Ingestion Pipelines, GenAI Triage & Clustering Engine (Weeks 3 - 4)
-*Goal: Functional automated triage pipeline from raw ingest to clustered, prioritized incidents.*
-
-- **Member 1 (Architect)**:
-  - Implement the Central Pipeline Orchestrator linking ingestion adapters to the Triage & Clustering engines.
-  - Implement rate limiting, circuit breakers, and dead-letter queues for resilient data flow.
-- **Member 2 (Gov/Telecom)**:
-  - Finalize SACHET XML CAP polling worker (every 60s) with coordinate polygon extraction for cyclone/flood zones.
-  - Build ERSS 112 mock streaming server simulating realistic call volume spikes correlated by district/zone.
-- **Member 3 (Indic NLP & GenAI)**:
-  - Build the GenAI Triage Pipeline: Distress classification + NER (extracting location landmarks, trapped count, medical urgency).
-  - Optimize inference time with prompt compression, local quantized models (e.g., Llama-3/Mistral/IndicLLM) to guarantee **< 10 second latency (NFR1)**.
-- **Member 4 (Drone CV)**:
-  - Train and deploy YOLOv8/v9 object detection model for aerial disaster cues: active flames, flood water coverage, collapsed structural debris.
-  - Implement temporal verification filter (cross-checking multi-frame detections to reject rain/smoke sensor artifacts).
-- **Member 5 (Geospatial)**:
-  - Implement Spatiotemporal Clustering: DBSCAN on spatio-temporal distance + cosine similarity on NLP embeddings to group duplicate reports into single incidents (FR4).
-  - Implement initial IRS Priority Scoring engine calculating `PriorityScore = f(Severity, Casualties, Infrastructure, WeatherAlert)`.
-- **Member 6 (GIS Map UI)**:
-  - Render dynamic clusters on the Dispatcher map with color-coded severity rings (Red: Critical, Orange: High, Yellow: Moderate, Green: Low).
-  - Implement interactive incident drawer displaying clustered source evidence (social posts, 112 calls, drone photos).
-- **Member 7 (Role Dashboards)**:
-  - Implement **Field Medic Dashboard**: Triage counter, casualty severity tags (Red/Yellow/Green/Black), nearest hospital routing overlay.
-  - Implement **Firefighter Dashboard**: Structural hazard badges, water supply proximity indicator, wind direction indicator.
-- **Member 8 (Real-Time & Sync)**:
-  - Connect frontend components to WebSocket broker for zero-refresh incident updates.
-  - Build incident room join/leave logic for real-time responder positioning and state broadcast.
-- **Member 9 (Compliance & Summarizer)**:
-  - Build automated PII sanitization pipeline (masking names, phone numbers, face blurring in social imagery) before DB storage.
-  - Validate output schemas for GenAI summary outputs.
-- **Member 10 (DevOps & QA)**:
-  - Setup Apache Kafka / RabbitMQ message queues between ingestion scrapers and the GenAI worker pool.
-  - Write automated end-to-end integration tests for the ingestion-to-clustering pipeline.
-
----
-
-### Phase 3: Tactical Dispatch, Real-Time Chat & Multi-Source Intelligence (Weeks 5 - 6)
-*Goal: Complete first-responder dispatch loop, real-time collaboration, and actionable situational awareness.*
-
-- **Member 1 (Architect)**:
-  - Build the Resource Allocation & Assignment Engine: Unit dispatch state machine (`PENDING` -> `ASSIGNED` -> `ACKNOWLEDGED` -> `EN_ROUTE` -> `ON_SCENE` -> `RESOLVED`).
-  - Implement API endpoints for cross-agency escalation to NDMA / State Disaster Management Authorities.
-- **Member 2 (Gov/Telecom)**:
-  - Implement automated correlation algorithm joining ERSS 112 call volume density spikes with social media distress clusters.
-  - Implement CAP alert geo-fencing (flagging active responders entering red weather alert polygons).
-- **Member 3 (Indic NLP & GenAI)**:
-  - Add confidence scoring to Indic language triage, flagging low-confidence alerts for human dispatcher verification.
-  - Implement multi-lingual transliteration support (e.g., Devanagari to Latin and vice-versa) for Indian landmark recognition.
-- **Member 4 (Drone CV)**:
-  - Connect drone camera RTSP/HLS live feed playback with bounding box hazard overlays directly in the dashboard.
-  - Integrate DGCA Digital Sky airspace boundary geo-fence verification (warning operators of Yellow/Red zone clearances).
-- **Member 5 (Geospatial)**:
-  - Dynamic Priority Re-scoring: Increase incident priority automatically if multiple 112 calls or drone hazard detections occur within 15 minutes.
-  - Implement shortest safe path computation (avoiding flooded roads and blocked zones using OpenStreetMap Overpass API).
-- **Member 6 (GIS Map UI)**:
-  - Build Dispatcher Action Center: 1-click team allocation, dispatch queue, responder location tracking pins.
-  - Add map layer filters: Toggle Weather Radar, 112 Density Heatmap, Drone Inspection Zones, Active Responders.
-- **Member 7 (Role Dashboards)**:
-  - Build **Logistician / IRS General Staff Dashboard**: High-level resource utilization gauges (ambulances, fire tenders, rescue boats, food packets).
-  - Add dispatch acknowledgment modal and audio-visual sirens for high-priority incoming alerts.
-- **Member 8 (Real-Time & Sync)**:
-  - Implement **Incident-Scoped Real-Time Chat (FR8)**: Responders assigned to an incident can exchange text, quick status chips, and situational photos.
-  - Implement read receipts, offline message queuing, and priority broadcast alerts.
-- **Member 9 (Compliance & Summarizer)**:
-  - Implement **GenAI Auto-Summarizer (FR9)**: Generates concise 3-sentence operational summaries (`Situation`, `Casualties/Risks`, `Action Taken`) updated live as new alerts attach to an incident.
-- **Member 10 (DevOps & QA)**:
-  - Deploy staging environment on MeitY-empaneled cloud infrastructure (e.g., NIC / AWS Asia-Pacific Mumbai / Azure India Central).
-  - Conduct security audit for OWASP Top 10 API vulnerabilities and RBAC leakage.
-
----
-
-### Phase 4: Offline-First Mesh Resiliency, Auditing & Performance Optimization (Weeks 7 - 8)
-*Goal: Guarantee field survival under telecom blackout, audit readiness, and sub-10s GenAI performance.*
-
-- **Member 1 (Architect)**:
-  - Implement data conflict resolution strategies (CRDTs / Last-Write-Wins) for synchronizing field data after offline reconnects.
-  - Complete disaster event archiving and state compaction pipelines.
-- **Member 2 (Gov/Telecom)**:
-  - Implement **DDMA/NDMA Official Audit Export Module (FR11)**: Generate standardized post-incident disaster reports in PDF, GeoJSON, and CSV formats conforming to NDMA guidelines.
-- **Member 3 (Indic NLP & GenAI)**:
-  - Fine-tune and benchmark the GenAI triage pipeline to ensure **under 10-second processing time (NFR1)** under continuous batch ingestion.
-- **Member 4 (Drone CV)**:
-  - Optimize computer vision inference pipeline using TensorRT / ONNX Runtime to support edge inference on low-power drone base stations (Jetson Nano/Orin).
-- **Member 5 (Geospatial)**:
-  - Benchmark and index PostGIS database with GiST and spatial partition tables for sub-50ms query response on 100,000+ spatial points.
-- **Member 6 (GIS Map UI)**:
-  - Implement **Offline Map Caching (NFR5)**: Progressive Web App (PWA) with Service Worker caching of vector map tiles (MBTiles) for targeted district zones.
-- **Member 7 (Role Dashboards)**:
-  - Enable offline caching in Medic & Firefighter dashboards using IndexedDB; allow responders to log field vitals/status while disconnected.
-- **Member 8 (Real-Time & Sync)**:
-  - Implement local P2P/mesh sync fallback (WebRTC DataChannels / Wi-Fi Direct simulation) allowing nearby field devices to exchange chat & triage data when cellular towers fail.
-- **Member 9 (Compliance & Summarizer)**:
-  - Build tamper-evident incident audit trail ledger (recording every dispatcher decision, timestamp, and AI triage confidence score).
-  - Implement DPDP Act 2023 data retention and anonymization routines for closed incident logs.
-- **Member 10 (DevOps & QA)**:
-  - Execute **10x Load Spike Stress Tests (NFR3)** using k6 / Locust, simulating sudden disaster surges (10,000 requests/sec).
-  - Verify **99.9% High Availability (NFR2)** with automated failover and health check probes.
-
----
-
-### Phase 5: Integration Drills, Field Acceptance & Project Delivery (Weeks 9 - 10)
-*Goal: Simulated multi-agency disaster drills, bug bashes, final documentation, and project handover.*
-
-- **Member 1 (Architect)**: Oversee end-to-end integration test drills, conduct code reviews, and deliver final technical architecture documentation.
-- **Member 2 (Gov/Telecom)**: Validate ERSS 112 mock telemetry and SACHET CAP feeds against realistic mock cyclone/flood disaster scenarios.
-- **Member 3 (Indic NLP & GenAI)**: Validate triage accuracy on 500+ multi-dialect test samples (including mixed code Hinglish) with >92% F1-score.
-- **Member 4 (Drone CV)**: Validate false-positive rejection rates during heavy simulated smoke/rain conditions.
-- **Member 5 (Geospatial)**: Verify cluster deduplication accuracy across 1,000 concurrent mock distress points within a 5km radius.
-- **Member 6 (GIS Map UI)**: Polish UX micro-interactions, responsive mobile/tablet breakpoints, and visual contrast for bright outdoor field usage.
-- **Member 7 (Role Dashboards)**: Complete accessibility (WCAG 2.1 AA) and rapid-click ergonomic testing for stressed field workers with gloves.
-- **Member 8 (Real-Time & Sync)**: Conduct simulated telecom blackout drill: verify offline queueing, local sync, and smooth reconnection to central server.
-- **Member 9 (Compliance & Summarizer)**: Generate comprehensive executive incident briefing sample reports and verify 100% PII redaction compliance.
-- **Member 10 (DevOps & QA)**: Finalize production deployment manifests (Kubernetes Helm charts / Terraform), automated backup policies, and disaster recovery runbooks.
-
----
-
-## 🛠️ Technology Stack Recommendations
-
-| Tier | Technologies |
-| :--- | :--- |
-| **Frontend & PWA** | Next.js / React 18, Leaflet / Mapbox GL JS, TailwindCSS, Service Workers, IndexedDB |
-| **Backend & APIs** | Node.js (TypeScript) / Python (FastAPI), RESTful API, WebSocket (Socket.io) |
-| **Database & GIS** | PostgreSQL 16 with **PostGIS 3.4**, Redis (Caching & Pub/Sub), Uber H3 Spatial Index |
-| **AI / Machine Learning** | Multilingual Indic-LLM / Llama-3 (vLLM / Ollama), YOLOv8/v9 (PyTorch/ONNX), LangChain |
-| **Data Ingestion** | Apache Kafka / RabbitMQ, XML-to-JSON CAP Parser, Webhook Adapters |
-| **DevOps & Infra** | Docker, Kubernetes, Nginx / Traefik, GitHub Actions CI/CD, Prometheus & Grafana |
-| **Compliance & Security** | OAuth 2.0 / JWT, MeitY-empaneled Cloud (AWS Mumbai / Azure India), DPDP PII Sanitizer |
-
----
-
-## 🚀 Quick Start Guide (Local Development Setup)
-
-### Prerequisites
-- [Docker & Docker Compose](https://www.docker.com/) installed
-- [Node.js (v18+)](https://nodejs.org/) & [Python (v3.10+)](https://python.org/)
-- Git
-
-### 1. Clone the Repository
 ```bash
 git clone https://github.com/Siddhcreator-1706/IT314_Software_Project.git
 cd IT314_Software_Project
-```
-
-### 2. Configure Environment Variables
-```bash
-cp .env.example .env
-# Edit .env with your LLM API keys, DB credentials, and mock ports
-```
-
-### 3. Launch the Entire Platform (Docker)
-Since the project is fully containerized, you can launch the Next.js frontend, FastAPI backend, Python AI workers, and all core infrastructure (PostgreSQL, Redis, RabbitMQ) with a single command:
-
-```bash
+cp .env.example .env          # then set JWT_SECRET (see the comment in the file)
 docker compose up --build
 ```
 
-### 4. Access the Applications
-Once the containers are running, you can access the different parts of the system:
-- **Frontend (Web Client & Portals):** `http://localhost:3000`
-- **Backend API Docs (Swagger UI):** `http://localhost:8000/docs`
-- **RabbitMQ Admin UI:** `http://localhost:15672` (guest/guest)
+| Service | URL |
+|---|---|
+| Web app | http://localhost:3000 |
+| API docs (Swagger UI) | http://localhost:8000/docs |
+| API liveness | http://localhost:8000/health |
+| API readiness (database) | http://localhost:8000/api/v1/health |
+| AI triage service | http://localhost:8001/health |
 
-Open `http://localhost:3000` to access the DRCH platform.
-
----
-
-## 🤝 Contributing to DRCH
-
-We welcome contributions from all 10 team members! To keep our codebase clean and organized, please follow these guidelines:
-
-1. **How to Decide What to Work On:**
-   - Cross-reference the **Team Roster** and **Phase-wise Roadmap** above.
-   - Find an unassigned GitHub Issue matching your phase/role and assign it to yourself.
-2. **Branching Strategy:**
-   - Never commit directly to `main`. 
-   - Create a new branch: `feature/<module>-<description>` (e.g., `feature/medic-dashboard`) or `bugfix/<description>`.
-3. **Commit Messages:**
-   - Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) format (e.g., `feat(frontend): add map pins`, `fix(backend): resolve db crash`).
-4. **Submitting a Pull Request (PR):**
-   - Push your branch, open a PR against `main`, and link the Issue it resolves.
-   - Request a code review from the Team Lead or a peer. Once approved and CI passes, it will be merged.
+For day-to-day development, run each service on its own with hot reload. Step-by-step instructions are in **[CONTRIBUTING.md → Local development](CONTRIBUTING.md#local-development)**. They cover:
+- the database
+- the backend
+- the frontend
+- the AI triage service
+- the optional model services
+- creating staff, administrator and field accounts
+- running the tests
 
 ---
 
-## 🔒 Compliance & Standards
+## What is real and what is simulated
 
-- **NDMA / IRS Guidelines**: Incident categorization, resource management, and command chain mapping.
-- **DPDP Act 2023**: Strict data minimization, on-the-fly PII scrubbing, and right-to-forget compliance for citizen distress data.
-- **C-DAC ERSS 112 Norms**: Encrypted transport, RBAC audit trails, and strict data isolation for telecom metadata.
-- **MeitY Guidelines**: Strict hosting within certified sovereign data centers on Indian soil.
+**Real**
+
+- Citizen reporting, verification, dispatch, field execution and closure, end to end against PostgreSQL and PostGIS.
+- Official early warnings from the SACHET CAP feed when `SACHET_FEED_URL` is set.
+- Optional live news and Bluesky signal sources (off unless `NEWS_RSS_ENABLED` / `BLUESKY_SEARCH_ENABLED` is set).
+- AI triage and the model services, when their URLs are configured.
+- Multi-modal report classification (text, photos and the citizen's chosen scenario), when `CLASSIFIER_MODE` is `shadow` or `live`; it is `off` by default. Dispatchers see the result read-only on the incident page.
+- Help-need tags (water, food, shelter, medical help, search and rescue) on news and Bluesky signals, in English, Hindi, Gujarati and Romanised Hindi and Gujarati, when `AI_NEEDS_URL` is set.
+- Field team positions on the dispatchers' live map, shared only by the team during an active order and only inside Gujarat.
+
+**Simulated, and labelled as such**
+
+- **Demo data.** `backend/db/seeds/demo/` (sample incidents and signal clusters, flagged `is_simulated`) is applied only when `APP_ENV=development`. Staging and production receive only `backend/db/seeds/reference/` (roles, agencies, system accounts, safety content). Public endpoints hide simulated incidents outside development.
+- **Social replay.** The `REPLAY` signal source reads a team-authored, sanitised fixture. It is off unless `SOCIAL_REPLAY_ENABLED=true`, and its rows are always marked simulated.
+- **Sample alerts.** `python -m app.cli load-fallback-alerts` (development only) inserts three alerts flagged `is_fallback`. The UI marks them "Sample alert".
+- **Donations.** Payments use a signed sandbox gateway (`PAYMENT_GATEWAY=mock`); no real money moves. See [docs/guides/payments.md](docs/guides/payments.md).
+
+Ingested signals never become incidents or public alerts without a dispatcher's decision. Source access, caching and attribution are described in [docs/operations/ingestion-sources.md](docs/operations/ingestion-sources.md).
 
 ---
 
-## 📜 License
+## Testing and CI/CD
 
-This project is licensed under the **Apache License 2.0** - see the `LICENSE` file for details.
+Measured on 30 November 2026:
+
+| Suite | Result |
+|---|---|
+| Backend (pytest, PostGIS) | 2,432 tests pass (987 need the database); 96.0% statement and 89.2% branch coverage |
+| AI triage service | 642 tests pass; 96.3% statement and 93.3% branch coverage |
+| Browser GUI (Playwright, Chromium) | 37 tests in 11 specs; the 34 browser UI tests pass |
+| Mutation testing (mutmut) | 84.7% of 3,787 mutants detected on 15 critical modules |
+| Load (k6, 50 virtual users) | 0% errors; public map p95 16.9 ms |
+| Audit chain | 1,312 records verified after the full test run |
+
+The reports behind these numbers (unit, system, GUI, mutation, static, load, non-functional and security) are indexed in [docs/quality/testing.md](docs/quality/testing.md); defects found are in [docs/quality/defect-list.md](docs/quality/defect-list.md).
+
+| Check | Command |
+|---|---|
+| Backend unit tests | `python -m pytest backend/tests/test_units.py -v` |
+| Full backend suite (needs PostGIS) | `TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/drch_test python -m pytest backend/tests/ -v` |
+| Backend coverage (statements and branches; needs `TEST_DATABASE_URL`) | `cd backend && python -m pytest tests -q --cov=app --cov-branch --cov-report=term-missing` |
+| Backend lint | `python -m ruff check backend/` |
+| Audit hash-chain check | `cd backend && python -m app.cli verify-audit` |
+| AI triage tests | `cd ai-workers && python -m pytest tests/ -v` |
+| Frontend lint and build | `cd frontend && npm run lint && npm run build` |
+| End-to-end tests | `cd frontend && npx playwright test` (needs the web app and API running) |
+| Core-loop smoke test | `python scripts/smoke.py --base-url http://localhost:8000` |
+
+**Continuous integration** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on every pull request to `main`. It runs:
+- a Gitleaks secrets scan
+- ESLint, a production build and `npm audit` for the frontend
+- Ruff, Bandit and `pip-audit` for the Python code
+- migrations, the audit-chain check, the full pytest suite with coverage and the smoke test against PostGIS
+- the AI worker tests
+- the Playwright tests
+- for changed images: a container build and a Trivy scan
+
+A single required check, **Pipeline Status / Quality Gate**, decides whether a pull request can merge.
+
+**Continuous deployment** ([`.github/workflows/cd.yml`](.github/workflows/cd.yml)) runs on pushes to `main` and on release tags:
+1. It publishes images to GHCR.
+2. It deploys the backend to staging and runs the smoke test there.
+3. Only after that passes, it deploys production.
+
+The frontend and AI services deploy through their own hooks. Two scheduled workflows run every 15 minutes: [`ingest-cron.yml`](.github/workflows/ingest-cron.yml) triggers ingestion on staging, and [`classification-sweep.yml`](.github/workflows/classification-sweep.yml) retries stuck report classifications on staging and production. Details: [docs/quality/testing.md](docs/quality/testing.md) and [docs/operations/release-runbook.md](docs/operations/release-runbook.md).
+
+---
+
+## Deployment
+
+| Component | Host | Notes |
+|---|---|---|
+| Frontend | Vercel | Live at https://it-314-software-project.vercel.app/. Deployed by the CD workflow's deploy hook; pull requests get a preview. |
+| Backend API | Render | Staging `drch-backend-latest` and production `it314-software-project-backend1`, defined in `render.yaml`. Health check at `/api/v1/health` (also checks the database). |
+| AI triage service | Render | `drch-ai-triage`, defined in `render.yaml`. |
+| Text and image classifiers | Render | Deployed from `models/*/deployment/`; see [docs/ai/models.md](docs/ai/models.md). |
+| Database | Neon | PostgreSQL 16 with PostGIS. |
+
+Render's free tier sleeps when idle, so the first request after a pause can take 45–90 seconds. Smoke and polling scripts use a 90-second timeout.
+
+To self-host from published images (put a TLS-terminating reverse proxy in front; app ports bind to localhost):
+
+```bash
+IMAGE_TAG=v1.0.0 docker compose -f docker-compose.prod.yml up -d
+```
+
+Every environment variable is documented in [docs/architecture/env-variables.md](docs/architecture/env-variables.md) (names and purpose only, never values).
+
+---
+
+## Versions and releases
+
+ResQ follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`). Versions are automatic: the [Release workflow](.github/workflows/release.yml) gives every merge to `main` a new version and publishes it on GitHub Releases with notes generated from the merged pull requests. The first is `v0.0.1`. After that the **pull request title**, a [Conventional Commit](CONTRIBUTING.md) line, decides which number goes up:
+
+| Pull request title | Step | Example |
+|---|---|---|
+| `type!: …`, such as `feat!:` (or a `BREAKING CHANGE:` line in the merge message) | Major | `v0.4.2` → `v1.0.0` |
+| `feat: …` | Minor | `v0.0.1` → `v0.1.0` |
+| Anything else: `fix:`, `docs:`, `ci:`, … or an unrecognised title | Patch | `v0.1.0` → `v0.1.1` |
+
+The title is read from the merge message GitHub writes, so keep it when merging. When several merges are released together, the biggest step wins. **Documentation-only updates do not trigger a new release tag** (for example, `v1.0.1` is skipped when runtime code, scripts, and deployment config are unchanged). **The team marks a breaking change only once**, on the pull request that finishes the project: merging it creates `v1.0.0`. Do not put `!` or `BREAKING CHANGE:` on any earlier pull request. Every merge to `main` (with runtime changes) is deployed to staging, smoke-tested, then deployed to production.
+
+Minor and patch versions mark history only: they build no version-tagged images. For the major release, `v1.0.0`, the Release workflow also starts the CD workflow on the new tag, which builds every image under that version without deploying it. How a release candidate (`vX.Y.Z-rcN`) is cut by hand:
+1. Freeze `main`. CI and the staging smoke test must be green.
+2. Tag the commit by hand with a version that does not exist yet, for example `git tag -a v1.0.0-rc1 -m "Release candidate 1"`, then `git push origin v1.0.0-rc1`.
+3. The CD workflow builds every image from that exact commit and publishes it to GHCR under the version tag. Tag builds do not deploy and do not move `latest`. The Release workflow publishes the release notes.
+4. Point the Render services at the version tag.
+
+Rollback means redeploying an earlier hand-tagged version or a `sha-` image. The step-by-step process is in [docs/operations/release-runbook.md](docs/operations/release-runbook.md).
+
+---
+
+## Documentation
+
+| Topic | Document |
+|---|---|
+| System design | [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) |
+| REST API and error format | [docs/architecture/api_contracts.md](docs/architecture/api_contracts.md) |
+| Environment variables | [docs/architecture/env-variables.md](docs/architecture/env-variables.md) |
+| Database diagram | [docs/architecture/er-diagram.md](docs/architecture/er-diagram.md) |
+| Using the citizen and field apps | [docs/guides/frontend-citizen-field-guide.md](docs/guides/frontend-citizen-field-guide.md) |
+| Using the dispatcher workspace and public portal | [docs/guides/frontend-dispatcher-public-guide.md](docs/guides/frontend-dispatcher-public-guide.md) |
+| AI triage and models | [docs/ai/](docs/ai/) |
+| Releases and migrations | [docs/operations/](docs/operations/) |
+| Testing reports (unit, system, GUI, mutation, static, load, non-functional), security review, defect list | [docs/quality/testing.md](docs/quality/testing.md) |
+| IT314 final submission (requirements, stories, sprints, design, UML, contribution, presentation) | [docs/submission/](docs/submission/README.md) |
+| Presentation content (slides S1–S10) & exported PDF bundle | [docs/submission/10-presentation-slides.md](docs/submission/10-presentation-slides.md), [docs/submission/pdf/](docs/submission/pdf/) |
+
+The full index is in [docs/README.md](docs/README.md).
+
+---
+
+## Contributing, conduct and security
+
+- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) covers local setup, the checks to run, branch naming, Conventional Commit messages and the pull request template. AI coding agents also follow [AGENTS.md](AGENTS.md).
+- **Code of conduct:** everyone taking part follows [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- **Security:** report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), never in a public issue.
+
+---
+
+## License
+
+Licensed under the Apache License 2.0. See [LICENSE](LICENSE).

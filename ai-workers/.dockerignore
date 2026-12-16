@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+artifacts/
+.env*
+!.env.example
+.git
+.gitignore
+.github
+Dockerfile
+docker-compose*.yml
+README.md
+*.md
+.DS_Store
+Thumbs.db
+
+# Not part of the running triage service: tests, offline evaluation and datasets (all models live in ../models)
+tests/
+eval/
+data/
+requirements-*.txt
+.pytest_cache/

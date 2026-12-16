@@ -15,26 +15,13 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./backend/db/migrations/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
-      - ./backend/db/seeds/seed_data.sql:/docker-entrypoint-initdb.d/02_seed_data.sql
-    restart: unless-stopped
 
-  redis:
-    image: redis:7-alpine
-    container_name: drch_redis
-    ports:
-      - "6379:6379"
-    restart: unless-stopped
 
-  rabbitmq:
-    image: rabbitmq:3-management-alpine
-    container_name: drch_rabbitmq
-    environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-guest}
-    ports:
-      - "5672:5672"
-      - "15672:15672" # Admin UI
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-drch_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     restart: unless-stopped
 
   # ------------------------------------------------------------------------------
@@ -49,12 +36,11 @@ services:
       - "3000:3000"
     environment:
       - NODE_ENV=development
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-      - /app/.next
+      - API_URL=http://backend:8000
+    # No bind mount: the image runs the standalone production build. For hot reload run `npm run dev` in ./frontend.
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
   backend:
     image: drch_backend:latest
@@ -65,27 +51,31 @@ services:
       - "8000:8000"
     environment:
       - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-password}@postgres-postgis:5432/${POSTGRES_DB:-drch_db}
-      - REDIS_URL=redis://redis:6379/0
+      - APP_ENV=development
+      - JWT_SECRET=${JWT_SECRET:?set JWT_SECRET in .env (see .env.example)}
+      - AI_TRIAGE_URL=${AI_TRIAGE_URL:-http://ai-workers:8001/triage}
+      - AI_TRIAGE_TOKEN=${AI_TRIAGE_TOKEN:-}
+      - INGEST_TOKEN=${INGEST_TOKEN:-}
+      - SACHET_FEED_URL=${SACHET_FEED_URL:-}
+      - SOCIAL_REPLAY_FILE=${SOCIAL_REPLAY_FILE:-}
+      - INGEST_INTERVAL_SECONDS=${INGEST_INTERVAL_SECONDS:-600}
+      - MOCK_GATEWAY_SECRET=${MOCK_GATEWAY_SECRET:-dev-only-mock-gateway-secret-0123456789}
+      - GIT_SHA=${GIT_SHA:-dev}
     volumes:
       - ./backend:/app
     depends_on:
-      - postgres-postgis
-      - redis
-      - rabbitmq
+      postgres-postgis:
+        condition: service_healthy
 
   ai-workers:
     image: drch_ai_workers:latest
     build:
       context: ./ai-workers
     container_name: drch_ai_workers
+    ports:
+      - "8001:8001"
     environment:
-      - RABBITMQ_URL=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672/
-      - REDIS_URL=redis://redis:6379/0
-    volumes:
-      - ./ai-workers:/app
-    depends_on:
-      - rabbitmq
-      - redis
+      - AI_TRIAGE_TOKEN=${AI_TRIAGE_TOKEN:-}
 
 volumes:
   pgdata:
